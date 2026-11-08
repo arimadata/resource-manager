@@ -1,0 +1,7 @@
+# Read into the-boys' registry by `uv run compiler build`
+
+[vars]
+project_id = "resource-manager"
+project_description = "Public npm package @arimadata/resource-manager - a Dropbox-like React list view for files, folders and resources, used by webapp-frontend"
+project_owner = "frontend"
+project_languages = "javascript"
