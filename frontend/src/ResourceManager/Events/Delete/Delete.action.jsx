@@ -14,20 +14,16 @@ const DeleteAction = ({ eventBroker, renderDeleteModalContent }) => {
       return renderDeleteModalContent;
     }
     if (selectedItems.length === 1) {
-      return `Are you sure you want to delete "${selectedItems[0].name}"?`;
+      return <p>{`Are you sure you want to delete "${selectedItems[0].name}"?`}</p>;
     } else if (selectedItems.length > 1) {
-      return `Are you sure you want to delete these ${selectedItems.length} items?`;
+      return <p>{`Are you sure you want to delete these ${selectedItems.length} items?`}</p>;
     }
   };
 
   return (
     <div className="delete-confirmation-content">
       <div className="delete-modal-message">
-        {renderDeleteModalContent != null ? (
-          getDeleteMessage()
-        ) : (
-          <p>{getDeleteMessage()}</p>
-        )}
+        {getDeleteMessage()}
       </div>
       <div className="delete-modal-actions">
         <Button type="secondary" onClick={() => eventBroker.publish("release")}>
