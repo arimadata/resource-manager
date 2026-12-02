@@ -299,6 +299,7 @@ const onCreateItem = (data, release) => {
 | `customEmptySelectCtxItems` | `ContextMenuItem<T>[]`       | Extra context‑menu items when nothing is selected                                                 |
 | `customSelectCtxItems`      | `ContextMenuItem<T>[]`       | Extra context‑menu items when one or more items are selected                                      |
 | `renderCustomToolbar`       | `ReactNode`                  | Custom toolbar content rendered to the right of default actions                                   |
+| `renderDeleteModalContent`  | `ReactNode \| (items) => ReactNode` | Custom content of the delete confirmation modal (Cancel/Delete buttons stay the same). Default: built-in "Are you sure…" message |
 | `height`                    | `string \| number`           | Component height (default: `"100%"`)                                                              |
 | `width`                     | `string \| number`           | Component width (default: `"100%"`)                                                               |
 | `primaryColor`              | `string`                     | Primary theme color (default: `"#6155b4"`)                                                        |

@@ -26,6 +26,7 @@ export const EventSubscribers = ({
   onRename,
   onSelect,
   onShare,
+  renderDeleteModalContent,
   eventBroker,
 }) => {
   const { items, setItems } = useItems();
@@ -168,7 +169,10 @@ export const EventSubscribers = ({
       deleteItems: {
         title: "Delete",
         component: (
-          <DeleteAction eventBroker={eventBroker} onDelete={onDelete} />
+          <DeleteAction
+            eventBroker={eventBroker}
+            renderDeleteModalContent={renderDeleteModalContent}
+          />
         ),
         width: "25%",
       },
