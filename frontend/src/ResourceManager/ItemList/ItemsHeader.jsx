@@ -7,8 +7,15 @@ import { usePagination } from "../../contexts/PaginationContext";
 import { SORT_DIRECTIONS } from "../../constants/sortDirections";
 import { useSorting } from "../../contexts/SortingContext";
 import { useNavigation } from "../../contexts/NavigationContext";
+import { ColumnResize } from "./ColumnResize";
 
-const ItemsHeader = ({ eventBroker, headers }) => {
+const ItemsHeader = ({
+  eventBroker,
+  headers,
+  gridRef,
+  allowColumnResize,
+  onResizeEnd,
+}) => {
   const { selectedItems } = useSelection();
   const { currentPage, pageSize, allowPagination } = usePagination();
   const { currentPathItems } = useNavigation();
@@ -27,7 +34,7 @@ const ItemsHeader = ({ eventBroker, headers }) => {
   const allItemsSelected = useMemo(() => {
     if (paginatedItems.length === 0) return;
     const isAllSelected = paginatedItems.every((item) =>
-      selectedItems.some((selected) => selected.pk === item.pk)
+      selectedItems.some((selected) => selected.pk === item.pk),
     );
     return isAllSelected;
   }, [selectedItems, paginatedItems]);
@@ -55,12 +62,12 @@ const ItemsHeader = ({ eventBroker, headers }) => {
 
   return (
     <div className="items-header">
-      {headers.map((header) => (
+      {headers.map((header, columnIndex) => (
         <div
           key={header.columnName.toLowerCase().replace(" ", "-")}
           className={`sortable-header ${
             header.isNameColumn ? "item-name-header" : "item-standard-header"
-          }`}
+          }${allowColumnResize ? " resizable-header" : ""}`}
           onClick={() => handleSort(header.columnName)}
         >
           {header.isNameColumn && (
@@ -74,6 +81,15 @@ const ItemsHeader = ({ eventBroker, headers }) => {
           )}
           <span className="header-text">{header.columnName}</span>
           {renderSortIcon(header.columnName)}
+          {allowColumnResize && (
+            <ColumnResize
+              header={header}
+              columnIndex={columnIndex}
+              headers={headers}
+              gridRef={gridRef}
+              onResizeEnd={onResizeEnd}
+            />
+          )}
         </div>
       ))}
     </div>
@@ -91,8 +107,12 @@ ItemsHeader.propTypes = {
       sortAccessor: PropTypes.func,
       isNameColumn: PropTypes.bool,
       width: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    })
+      minWidth: PropTypes.number,
+    }),
   ).isRequired,
+  gridRef: PropTypes.shape({ current: PropTypes.any }),
+  allowColumnResize: PropTypes.bool,
+  onResizeEnd: PropTypes.func,
 };
 
 export default ItemsHeader;

@@ -167,31 +167,38 @@ interface ResourceManagerHeader<T extends object> {
   getStyle?: (item: ResourceManagerItem<T>) => CSSProperties; // Styling function to handle specific styling for each column item
   sortAccessor?: (value: string | number) => string | number; // Accessor for sorting purposes
   isNameColumn?: boolean; // Mark this column as name column. Used for favorite button, icons and select checkbox placement
+  width?: number | string; // Column width: px, or any CSS length (e.g. "20%").
+  minWidth?: number; // Minimum column width in px.
 }
 ```
+
+### Resizable columns
+
+Columns are resizable out of the box: each header cell has a drag handle on its right edge. The column follows the pointer, down to its `minWidth` and up to the room the other columns leave. The package keeps the dragged widths itself while it is mounted. To keep them longer, save what `onColumnResize({ ...header, width })` reports and pass it back as the resized header configuration; passing a different `width` for a column replaces the user's width. Set `allowColumnResize={false}` to turn resizing off.
 
 ## ⚙️ Event Handlers
 
 All event handlers receive data and an optional `lock` function for UI control.
 
-| Handler          | Parameters         | Description                                        |
-| ---------------- | ------------------ | -------------------------------------------------- |
-| `onPageChange`   | `(page)`           | Called when the current page changes               |
-| `onCreateFolder` | `(data, lock)`     | Called when creating a new folder                  |
-| `onCreateItem`   | `(data, release)`  | Called when creating custom items (modal event)    |
-| `onOpen`         | `(data, lock)`     | Called when opening item (double-click or Enter)   |
-| `onOpenInNewTab` | `(data, lock)`     | Called when opening item in new tab (middle-click) |
-| `onDelete`       | `(items, lock)`    | Called when deleting items (modal event)           |
-| `onRename`       | `(item, lock)`     | Called when renaming an item                       |
-| `onCopy`         | `(items, lock)`    | Called when copying items                          |
-| `onCut`          | `(items, lock)`    | Called when cutting items                          |
-| `onPaste`        | `(data, lock)`     | Called when pasting items                          |
-| `onDuplicate`    | `(data, lock)`     | Called when duplicating items                      |
-| `onFavorite`     | `(item, lock)`     | Called when toggling favorites                     |
-| `onRefresh`      | `(data, lock)`     | Called when refreshing                             |
-| `onSelect`       | `(items, lock)`    | Called when selection changes                      |
-| `onShare`        | `(items, release)` | Called when sharing items (modal event)            |
-| `onPathChange`   | `(path)`           | Called on path change                              |
+| Handler          | Parameters            | Description                                                                                            |
+| ---------------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `onPageChange`   | `(page)`              | Called when the current page changes                                                                   |
+| `onCreateFolder` | `(data, lock)`        | Called when creating a new folder                                                                      |
+| `onCreateItem`   | `(data, release)`     | Called when creating custom items (modal event)                                                        |
+| `onOpen`         | `(data, lock)`        | Called when opening item (double-click or Enter)                                                       |
+| `onOpenInNewTab` | `(data, lock)`        | Called when opening item in new tab (middle-click)                                                     |
+| `onDelete`       | `(items, lock)`       | Called when deleting items (modal event)                                                               |
+| `onRename`       | `(item, lock)`        | Called when renaming an item                                                                           |
+| `onCopy`         | `(items, lock)`       | Called when copying items                                                                              |
+| `onCut`          | `(items, lock)`       | Called when cutting items                                                                              |
+| `onPaste`        | `(data, lock)`        | Called when pasting items                                                                              |
+| `onDuplicate`    | `(data, lock)`        | Called when duplicating items                                                                          |
+| `onFavorite`     | `(item, lock)`        | Called when toggling favorites                                                                         |
+| `onRefresh`      | `(data, lock)`        | Called when refreshing                                                                                 |
+| `onSelect`       | `(items, lock)`       | Called when selection changes                                                                          |
+| `onShare`        | `(items, release)`    | Called when sharing items (modal event)                                                                |
+| `onPathChange`   | `(path)`              | Called on path change                                                                                  |
+| `onColumnResize` | `(column)` | Called once when a column resize drag ends, with the header and its new rendered `width` in px; optional, for saving widths |
 
 ### Lock/Release Pattern
 
@@ -293,6 +300,7 @@ const onCreateItem = (data, release) => {
 | `allowRename`               | `boolean`                    | Enable renaming (default: `true`)                                                                 |
 | `allowDelete`               | `boolean`                    | Enable deletion (default: `true`)                                                                 |
 | `allowDuplicate`            | `boolean`                    | Enable duplicate (default: `false`)                                                               |
+| `allowColumnResize`         | `boolean`                    | Enable resizing columns by dragging a header's right edge (default: `true`)                       |
 | `allowPagination`           | `boolean`                    | Enable internal pagination controls (default: `true`)                                             |
 | `createItemLabel`           | `string`                     | Custom label used for create-item actions in the toolbar and context menu (default: `"New item"`) |
 | `initialPath`               | `string[]`                   | Initial path segments/PKs as an array (optional)                                                  |

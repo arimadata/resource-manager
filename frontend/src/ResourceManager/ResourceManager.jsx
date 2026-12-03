@@ -61,6 +61,7 @@ const ResourceManager = ({
   onSelect,
   onShare,
   onPathChange,
+  onColumnResize,
   allowCreateFolder = true,
   allowCreateItem = true,
   allowOpenInNewTab = true,
@@ -73,6 +74,7 @@ const ResourceManager = ({
   allowRename = true,
   allowDelete = true,
   allowDuplicate = false,
+  allowColumnResize = true,
   createItemLabel = "New item",
   allowPagination = true,
   initialPath = [],
@@ -155,6 +157,8 @@ const ResourceManager = ({
                         isLoading={isLoading}
                         primaryColor={primaryColor}
                         openButtonLabel={openButtonLabel}
+                        allowColumnResize={allowColumnResize}
+                        onColumnResize={onColumnResize}
                       />
                     </div>
                     {/* Event subscriber section such as "Delete" modal */}
@@ -196,7 +200,8 @@ ResourceManager.propTypes = {
       sortAccessor: PropTypes.func,
       isNameColumn: PropTypes.bool,
       width: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    })
+      minWidth: PropTypes.number,
+    }),
   ).isRequired,
   items: PropTypes.arrayOf(
     PropTypes.shape({
@@ -219,7 +224,7 @@ ResourceManager.propTypes = {
       isDirectory: PropTypes.bool,
       path: PropTypes.arrayOf(PropTypes.string),
       isEditing: PropTypes.bool,
-    })
+    }),
   ).isRequired,
   initialItems: PropTypes.arrayOf(
     PropTypes.shape({
@@ -236,7 +241,7 @@ ResourceManager.propTypes = {
       resource: PropTypes.object,
       resourcePk: PropTypes.string,
       resourceType: PropTypes.string,
-    })
+    }),
   ),
   isLoading: PropTypes.bool,
   page: PropTypes.number,
@@ -259,6 +264,7 @@ ResourceManager.propTypes = {
   allowRefresh: PropTypes.bool,
   onSelect: PropTypes.func,
   onPathChange: PropTypes.func,
+  onColumnResize: PropTypes.func,
   allowCreateFolder: PropTypes.bool,
   allowCreateItem: PropTypes.bool,
   allowOpenInNewTab: PropTypes.bool,
@@ -270,6 +276,7 @@ ResourceManager.propTypes = {
   allowRename: PropTypes.bool,
   allowDelete: PropTypes.bool,
   allowDuplicate: PropTypes.bool,
+  allowColumnResize: PropTypes.bool,
   createItemLabel: PropTypes.string,
   allowPagination: PropTypes.bool,
   initialPath: PropTypes.arrayOf(PropTypes.string),
@@ -288,9 +295,9 @@ ResourceManager.propTypes = {
           onClick: PropTypes.func,
           hidden: PropTypes.oneOfType([PropTypes.bool, PropTypes.func]),
           className: PropTypes.string,
-        })
+        }),
       ),
-    })
+    }),
   ),
   customSelectCtxItems: PropTypes.arrayOf(
     PropTypes.shape({
@@ -307,9 +314,9 @@ ResourceManager.propTypes = {
           onClick: PropTypes.func,
           hidden: PropTypes.oneOfType([PropTypes.bool, PropTypes.func]),
           className: PropTypes.string,
-        })
+        }),
       ),
-    })
+    }),
   ),
   renderCustomToolbar: PropTypes.node,
   height: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),

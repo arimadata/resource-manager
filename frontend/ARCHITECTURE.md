@@ -19,10 +19,22 @@ webapp-frontend imports these types in
 A callback's second argument depends on whether its event is in `modalEvents` in
 `src/hooks/useEventBroker.js`; `src/hooks/useUserEventHandler.jsx` does the calling.
 
-| Callbacks | Second argument | UI locked |
-|---|---|---|
-| `onCreateItem`, `onShare` (`modalEvents`) | `release` | from the call until `release()`; the callback must return a cleanup function, which `release()` runs |
-| every other `on*` | `lock` | only once the callback calls `lock()`, which returns `release` |
+| Callbacks                                        | Second argument                | UI locked                                                                                            |
+| ------------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `onCreateItem`, `onShare` (`modalEvents`)        | `release`                      | from the call until `release()`; the callback must return a cleanup function, which `release()` runs |
+| every other event-broker `on*`                   | `lock`                         | only once the callback calls `lock()`, which returns `release`                                       |
+| `onPageChange`, `onPathChange`, `onColumnResize` | none (not event-broker events) | never                                                                                                |
+
+Column resizing is on unless `allowColumnResize` is `false`. During a drag the handle in
+`ItemList/ItemsHeader.jsx` writes the list's `grid-template-columns` straight to the
+DOM, so the rows do not re-render; on release `ItemList` stores the width in its own
+state and calls `onColumnResize` with the header and its new `width`, which is
+optional. A stored width applies only while
+the header's `width` prop is still what it was at the drag, so a host that passes a new
+`width` takes the column back. The stored widths are lost on unmount; keeping them is
+the host's job, through `onColumnResize`. A header's `minWidth` is the track minimum;
+without it the track minimum stays 0 and only drags stop at the defaults at the top
+of `ItemList/ItemsHeader.jsx`.
 
 Moving an event into or out of `modalEvents` changes its callback's type in
 `src/index.d.ts` and the README's Modal Events section.
@@ -44,7 +56,7 @@ built.
 - `propTypes` and `src/index.d.ts` disagree: `propTypes` declares `onCreate`, which
   nothing reads, and omits `getStyle` on headers, which `ItemList/Item.jsx` calls; to
   `propTypes` `resourceType` is any string, to the types `"mmm" | "report" |
-  "audience"`.
+"audience"`.
 - The JSDoc above `ResourceManager` describes every callback as returning a cleanup
   function; only the `modalEvents` callbacks do.
 - `.eslintrc.cjs` sets the React version to `18.2`; the package targets React 19.

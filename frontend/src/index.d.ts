@@ -7,6 +7,7 @@ export interface ResourceManagerHeader<T extends object> {
   sortAccessor?: (value: string | number) => string | number;
   isNameColumn?: boolean;
   width?: number | string;
+  minWidth?: number;
 }
 
 export interface ResourceManagerItem<T extends object = object> {
@@ -55,14 +56,14 @@ export interface ResourceManagerProps<T extends object> {
   onPageChange?: (page: number) => void;
   onCreateFolder?: (
     data: ResourceManagerItem<T>,
-    lock: () => () => void
+    lock: () => () => void,
   ) => void;
   onCreateItem?: (data: null, release: () => void) => void;
   onRename?: (data: ResourceManagerItem<T>, lock: () => () => void) => void;
   onDelete?: (data: ResourceManagerItem<T>[], lock: () => () => void) => void;
   onDuplicate?: (
     data: ResourceManagerItem<T>[],
-    lock: () => () => void
+    lock: () => () => void,
   ) => void;
   onCut?: (data: ResourceManagerItem<T>[], lock: () => () => void) => void;
   onCopy?: (data: ResourceManagerItem<T>[], lock: () => () => void) => void;
@@ -70,12 +71,13 @@ export interface ResourceManagerProps<T extends object> {
   onShare?: (data: ResourceManagerItem<T>[], release: () => void) => void;
   onFavorite?: (data: ResourceManagerItem<T>, lock: () => () => void) => void;
   onPathChange?: (path: string[]) => void;
+  onColumnResize?: (column: ResourceManagerHeader<T>) => void;
   onRefresh?: (data: null, lock: () => () => void) => void;
   onSelect?: (data: ResourceManagerItem<T>[], lock: () => () => void) => void;
   onOpen?: (data: ResourceManagerItem<T>, lock: () => () => void) => void;
   onOpenInNewTab?: (
     data: ResourceManagerItem<T>,
-    lock: () => () => void
+    lock: () => () => void,
   ) => void;
   allowCreateFolder?: boolean;
   allowCreateItem?: boolean;
@@ -89,6 +91,7 @@ export interface ResourceManagerProps<T extends object> {
   allowRename?: boolean;
   allowDelete?: boolean;
   allowDuplicate?: boolean;
+  allowColumnResize?: boolean;
   createItemLabel?: string;
   allowPagination?: boolean;
   initialPath?: string[];
@@ -103,5 +106,5 @@ export interface ResourceManagerProps<T extends object> {
 }
 
 export declare const ResourceManager: <T extends object>(
-  props: ResourceManagerProps<T>
+  props: ResourceManagerProps<T>,
 ) => ReactElement;
