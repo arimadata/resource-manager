@@ -25,16 +25,15 @@ A callback's second argument depends on whether its event is in `modalEvents` in
 | every other event-broker `on*`                   | `lock`                         | only once the callback calls `lock()`, which returns `release`                                       |
 | `onPageChange`, `onPathChange`, `onColumnResize` | none (not event-broker events) | never                                                                                                |
 
-Column resizing is on unless `allowColumnResize` is `false`. During a drag the handle in
-`ItemList/ItemsHeader.jsx` writes the list's `grid-template-columns` straight to the
-DOM, so the rows do not re-render; on release `ItemList` stores the width in its own
-state and calls `onColumnResize` with the header and its new `width`, which is
-optional. A stored width applies only while
-the header's `width` prop is still what it was at the drag, so a host that passes a new
-`width` takes the column back. The stored widths are lost on unmount; keeping them is
-the host's job, through `onColumnResize`. A header's `minWidth` is the track minimum;
-without it the track minimum stays 0 and only drags stop at the defaults at the top
-of `ItemList/ItemsHeader.jsx`.
+Resizing is on unless `allowColumnResize` is `false`. Every column but the last gets a
+handle (`ItemList/ColumnResize.jsx`). A drag writes `grid-template-columns` straight to
+the DOM so rows don't re-render, pinning the column to a px width capped at the list's
+width minus the other columns' minimums. On release, `ItemList` stores the dragged
+column and any px-width neighbour it squeezed, and calls `onColumnResize` once for
+each. Storing the neighbours keeps the dragged column from jumping back. A stored width
+holds until the host passes a different `width`, and is lost on unmount. Double-click
+drops it. Track minimums are `minWidth`, else `getColumnMinWidth` (80px, 160px for the
+name column) with resizing on, or 0 with it off.
 
 Moving an event into or out of `modalEvents` changes its callback's type in
 `src/index.d.ts` and the README's Modal Events section.

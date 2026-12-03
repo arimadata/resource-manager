@@ -1,15 +1,15 @@
 import { useRef } from "react";
 import PropTypes from "prop-types";
-import { buildGridTemplateColumns } from "../../utils/buildGridTemplateColumns";
+import {
+  buildGridTemplateColumns,
+  getColumnMinWidth,
+} from "../../utils/buildGridTemplateColumns";
 
-const DEFAULT_COLUMN_MIN_WIDTH = 80;
-const DEFAULT_NAME_COLUMN_MIN_WIDTH = 160;
-
-const getResizeMinWidth = (header) =>
-  header.minWidth ??
-  (header.isNameColumn
-    ? DEFAULT_NAME_COLUMN_MIN_WIDTH
-    : DEFAULT_COLUMN_MIN_WIDTH);
+const getRenderedTrackWidths = (grid) => {
+  const gridStyle = getComputedStyle(grid);
+  const splittedWidths = gridStyle.gridTemplateColumns.split(" ");
+  return splittedWidths.map(parseFloat);
+};
 
 const consumeEvent = (e) => {
   e.stopPropagation();
@@ -30,6 +30,7 @@ export const ColumnResize = ({
   headers,
   gridRef,
   onResizeEnd,
+  onResizeReset,
 }) => {
   const dragRef = useRef(null);
 
@@ -40,16 +41,31 @@ export const ColumnResize = ({
 
     consumeEvent(e);
 
-    const tracks = getComputedStyle(grid).gridTemplateColumns.split(" ");
-    const trackWidth = parseFloat(tracks[columnIndex]);
+    const trackWidth = getRenderedTrackWidths(grid)[columnIndex];
     const parentWidth =
       e.currentTarget.parentElement.getBoundingClientRect().width;
     const startWidth = Number.isFinite(trackWidth) ? trackWidth : parentWidth;
 
+    // The column may grow only into the room the others leave at their minimums, so the list never gets wider than the resource manager.
+    const otherColumnsMinWidth = headers.reduce(
+      (sum, other, index) =>
+        index === columnIndex ? sum : sum + getColumnMinWidth(other),
+      0,
+    );
+    const gridStyle = getComputedStyle(grid);
+    const gridContentWidth =
+      grid.clientWidth -
+      parseFloat(gridStyle.paddingLeft) -
+      parseFloat(gridStyle.paddingRight);
+    const widthDelta = gridContentWidth - otherColumnsMinWidth;
+    const minWidth = getColumnMinWidth(header);
+    const maxWidth = Math.max(minWidth, Math.floor(widthDelta));
+
     dragRef.current = {
       startX: e.clientX,
       startWidth,
-      requestedWidth: null,
+      minWidth,
+      maxWidth,
       width: null,
       target: e.currentTarget,
     };
@@ -65,28 +81,16 @@ export const ColumnResize = ({
     if (!drag || !grid) return;
 
     const requestedWidth = drag.startWidth + e.clientX - drag.startX;
-    const maxRequestedWidth = Math.max(
-      getResizeMinWidth(header),
-      requestedWidth,
-    );
-    const roundedRequestedWidth = Math.round(maxRequestedWidth);
+    const maxWidth = Math.max(drag.minWidth, requestedWidth);
+    const width = Math.round(Math.min(drag.maxWidth, maxWidth));
 
-    if (roundedRequestedWidth === drag.requestedWidth) return;
+    if (width === drag.width) return;
 
-    drag.requestedWidth = roundedRequestedWidth;
+    drag.width = width;
     grid.style.gridTemplateColumns = buildGridTemplateColumns(headers, {
-      columnName: header.columnName,
-      width: roundedRequestedWidth,
+      allowColumnResize: true,
+      fixedColumn: { columnName: header.columnName, width },
     });
-
-    const renderedWidth = parseFloat(
-      getComputedStyle(grid).gridTemplateColumns.split(" ")[columnIndex],
-    );
-    const minDragWidth = Math.min(roundedRequestedWidth, renderedWidth);
-
-    drag.width = Number.isFinite(renderedWidth)
-      ? Math.round(minDragWidth)
-      : roundedRequestedWidth;
   };
 
   const finishDrag = (isCompleted) => {
@@ -98,14 +102,43 @@ export const ColumnResize = ({
     drag.target.classList.remove("dragging");
 
     const grid = gridRef.current;
-    if (grid) {
-      grid.classList.remove("resizing-column");
-      grid.style.gridTemplateColumns = buildGridTemplateColumns(headers);
-    }
+    const resizedHeaders = [];
 
     if (isCompleted && drag.width !== null) {
-      onResizeEnd({ ...header, width: drag.width });
+      resizedHeaders.push({ ...header, width: drag.width });
+
+      const renderedWidths = grid ? getRenderedTrackWidths(grid) : [];
+
+      // Track sizes come back fractional (e.g. 80.03px): ignore differences under half a pixel.
+      const subPixelTolerance = 0.5;
+
+      headers.forEach((otherColumn, index) => {
+        const renderedWidth = renderedWidths[index];
+
+        const isNeighbour = index !== columnIndex;
+        const hasPxWidth = typeof otherColumn.width === "number";
+        const isMeasured = Number.isFinite(renderedWidth);
+        const isRenderedLower =
+          renderedWidth < otherColumn.width - subPixelTolerance;
+        const wasSqueezed =
+          isNeighbour && hasPxWidth && isMeasured && isRenderedLower;
+
+        if (wasSqueezed)
+          resizedHeaders.push({
+            ...otherColumn,
+            width: Math.floor(renderedWidth),
+          });
+      });
     }
+
+    if (grid) {
+      grid.classList.remove("resizing-column");
+      grid.style.gridTemplateColumns = buildGridTemplateColumns(headers, {
+        allowColumnResize: true,
+      });
+    }
+
+    if (resizedHeaders.length > 0) onResizeEnd(resizedHeaders);
   };
 
   return (
@@ -114,13 +147,17 @@ export const ColumnResize = ({
       role="separator"
       aria-orientation="vertical"
       aria-label={`Resize ${header.columnName} column`}
+      title="Drag to resize, double-click to reset"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={() => finishDrag(true)}
       onPointerCancel={() => finishDrag(false)}
       onLostPointerCapture={() => finishDrag(false)}
       onClick={(e) => e.stopPropagation()}
-      onDoubleClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        onResizeReset(header.columnName);
+      }}
     />
   );
 };
@@ -130,9 +167,11 @@ ColumnResize.propTypes = {
     columnName: PropTypes.string.isRequired,
     minWidth: PropTypes.number,
     isNameColumn: PropTypes.bool,
+    width: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   }).isRequired,
   columnIndex: PropTypes.number.isRequired,
   headers: PropTypes.array.isRequired,
   gridRef: PropTypes.shape({ current: PropTypes.any }).isRequired,
   onResizeEnd: PropTypes.func.isRequired,
+  onResizeReset: PropTypes.func.isRequired,
 };

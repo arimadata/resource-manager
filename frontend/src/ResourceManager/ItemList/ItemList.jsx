@@ -55,19 +55,38 @@ const ItemList = ({
     [headers, resizedColumns],
   );
 
-  const handleResizeEnd = (resizedHeader) => {
-    const { columnName, width } = resizedHeader;
+  const handleResizeEnd = (resizedHeaders) => {
+    setResizedColumns((prev) => {
+      const nextColumns = { ...prev };
+      resizedHeaders.forEach(({ columnName, width }) => {
+        const baseHeader = headers.find(
+          (header) => header.columnName === columnName,
+        );
+        nextColumns[columnName] = { width, baseWidth: baseHeader?.width };
+      });
+      return nextColumns;
+    });
+    resizedHeaders.forEach((resizedHeader) => onColumnResize?.(resizedHeader));
+  };
+
+  const handleResizeReset = (columnName) => {
     const baseHeader = headers.find(
       (header) => header.columnName === columnName,
     );
-    setResizedColumns((prev) => ({
-      ...prev,
-      [columnName]: { width, baseWidth: baseHeader?.width },
-    }));
-    onColumnResize?.(resizedHeader);
+    const column = resizedColumns[columnName];
+    if (!baseHeader || !column || column.baseWidth !== baseHeader.width) return;
+
+    setResizedColumns((prev) => {
+      const nextColumns = { ...prev };
+      delete nextColumns[columnName];
+      return nextColumns;
+    });
+    onColumnResize?.(baseHeader);
   };
 
-  const gridTemplateColumns = buildGridTemplateColumns(displayHeaders);
+  const gridTemplateColumns = buildGridTemplateColumns(displayHeaders, {
+    allowColumnResize,
+  });
 
   const totalItems = currentPathItems.length;
   const isTotalItemsAvailable = totalItems > 0;
@@ -123,6 +142,7 @@ const ItemList = ({
         gridRef={itemsViewRef}
         allowColumnResize={allowColumnResize}
         onResizeEnd={handleResizeEnd}
+        onResizeReset={handleResizeReset}
       />
       {isLoading ? (
         <div className="items-loading-container">

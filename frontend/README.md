@@ -174,31 +174,31 @@ interface ResourceManagerHeader<T extends object> {
 
 ### Resizable columns
 
-Columns are resizable out of the box: each header cell has a drag handle on its right edge. The column follows the pointer, down to its `minWidth` and up to the room the other columns leave. The package keeps the dragged widths itself while it is mounted. To keep them longer, save what `onColumnResize({ ...header, width })` reports and pass it back as the resized header configuration; passing a different `width` for a column replaces the user's width. Set `allowColumnResize={false}` to turn resizing off.
+Columns are resizable by default: drag a header's right edge (every column but the last) to resize it, and double-click the edge to restore the header's `width`. A column can't shrink below its `minWidth` (default 80px, or 160px for the name column) or grow past the room the other columns leave at their minimums. The package keeps resized widths while it is mounted. To keep them longer, save the headers that `onColumnResize` reports and pass their `width` back. A different `width` replaces the user's. Set `allowColumnResize={false}` to turn resizing off.
 
 ## ⚙️ Event Handlers
 
 All event handlers receive data and an optional `lock` function for UI control.
 
-| Handler          | Parameters            | Description                                                                                            |
-| ---------------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `onPageChange`   | `(page)`              | Called when the current page changes                                                                   |
-| `onCreateFolder` | `(data, lock)`        | Called when creating a new folder                                                                      |
-| `onCreateItem`   | `(data, release)`     | Called when creating custom items (modal event)                                                        |
-| `onOpen`         | `(data, lock)`        | Called when opening item (double-click or Enter)                                                       |
-| `onOpenInNewTab` | `(data, lock)`        | Called when opening item in new tab (middle-click)                                                     |
-| `onDelete`       | `(items, lock)`       | Called when deleting items (modal event)                                                               |
-| `onRename`       | `(item, lock)`        | Called when renaming an item                                                                           |
-| `onCopy`         | `(items, lock)`       | Called when copying items                                                                              |
-| `onCut`          | `(items, lock)`       | Called when cutting items                                                                              |
-| `onPaste`        | `(data, lock)`        | Called when pasting items                                                                              |
-| `onDuplicate`    | `(data, lock)`        | Called when duplicating items                                                                          |
-| `onFavorite`     | `(item, lock)`        | Called when toggling favorites                                                                         |
-| `onRefresh`      | `(data, lock)`        | Called when refreshing                                                                                 |
-| `onSelect`       | `(items, lock)`       | Called when selection changes                                                                          |
-| `onShare`        | `(items, release)`    | Called when sharing items (modal event)                                                                |
-| `onPathChange`   | `(path)`              | Called on path change                                                                                  |
-| `onColumnResize` | `(column)` | Called once when a column resize drag ends, with the header and its new rendered `width` in px; optional, for saving widths |
+| Handler          | Parameters         | Description                                                                                                                                                                                |
+| ---------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `onPageChange`   | `(page)`           | Called when the current page changes                                                                                                                                                       |
+| `onCreateFolder` | `(data, lock)`     | Called when creating a new folder                                                                                                                                                          |
+| `onCreateItem`   | `(data, release)`  | Called when creating custom items (modal event)                                                                                                                                            |
+| `onOpen`         | `(data, lock)`     | Called when opening item (double-click or Enter)                                                                                                                                           |
+| `onOpenInNewTab` | `(data, lock)`     | Called when opening item in new tab (middle-click)                                                                                                                                         |
+| `onDelete`       | `(items, lock)`    | Called when deleting items (modal event)                                                                                                                                                   |
+| `onRename`       | `(item, lock)`     | Called when renaming an item                                                                                                                                                               |
+| `onCopy`         | `(items, lock)`    | Called when copying items                                                                                                                                                                  |
+| `onCut`          | `(items, lock)`    | Called when cutting items                                                                                                                                                                  |
+| `onPaste`        | `(data, lock)`     | Called when pasting items                                                                                                                                                                  |
+| `onDuplicate`    | `(data, lock)`     | Called when duplicating items                                                                                                                                                              |
+| `onFavorite`     | `(item, lock)`     | Called when toggling favorites                                                                                                                                                             |
+| `onRefresh`      | `(data, lock)`     | Called when refreshing                                                                                                                                                                     |
+| `onSelect`       | `(items, lock)`    | Called when selection changes                                                                                                                                                              |
+| `onShare`        | `(items, release)` | Called when sharing items (modal event)                                                                                                                                                    |
+| `onPathChange`   | `(path)`           | Called on path change                                                                                                                                                                      |
+| `onColumnResize` | `(column)`         | Called once when a column resize drag ends, with the header and its new rendered `width` in px, and on a double-click reset, with the header as you passed it; optional, for saving widths |
 
 ### Lock/Release Pattern
 

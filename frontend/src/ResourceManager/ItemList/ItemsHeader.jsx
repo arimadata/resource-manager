@@ -15,6 +15,7 @@ const ItemsHeader = ({
   gridRef,
   allowColumnResize,
   onResizeEnd,
+  onResizeReset,
 }) => {
   const { selectedItems } = useSelection();
   const { currentPage, pageSize, allowPagination } = usePagination();
@@ -62,36 +63,42 @@ const ItemsHeader = ({
 
   return (
     <div className="items-header">
-      {headers.map((header, columnIndex) => (
-        <div
-          key={header.columnName.toLowerCase().replace(" ", "-")}
-          className={`sortable-header ${
-            header.isNameColumn ? "item-name-header" : "item-standard-header"
-          }${allowColumnResize ? " resizable-header" : ""}`}
-          onClick={() => handleSort(header.columnName)}
-        >
-          {header.isNameColumn && (
-            <Checkbox
-              checked={allItemsSelected}
-              onClick={(e) => e.stopPropagation()}
-              onChange={handleSelectAll}
-              title="Select all"
-              disabled={paginatedItems.length === 0}
-            />
-          )}
-          <span className="header-text">{header.columnName}</span>
-          {renderSortIcon(header.columnName)}
-          {allowColumnResize && (
-            <ColumnResize
-              header={header}
-              columnIndex={columnIndex}
-              headers={headers}
-              gridRef={gridRef}
-              onResizeEnd={onResizeEnd}
-            />
-          )}
-        </div>
-      ))}
+      {headers.map((header, columnIndex) => {
+        const isResizable =
+          allowColumnResize && columnIndex < headers.length - 1;
+
+        return (
+          <div
+            key={header.columnName.toLowerCase().replace(" ", "-")}
+            className={`sortable-header ${
+              header.isNameColumn ? "item-name-header" : "item-standard-header"
+            }${isResizable ? " resizable-header" : ""}`}
+            onClick={() => handleSort(header.columnName)}
+          >
+            {header.isNameColumn && (
+              <Checkbox
+                checked={allItemsSelected}
+                onClick={(e) => e.stopPropagation()}
+                onChange={handleSelectAll}
+                title="Select all"
+                disabled={paginatedItems.length === 0}
+              />
+            )}
+            <span className="header-text">{header.columnName}</span>
+            {renderSortIcon(header.columnName)}
+            {isResizable && (
+              <ColumnResize
+                header={header}
+                columnIndex={columnIndex}
+                headers={headers}
+                gridRef={gridRef}
+                onResizeEnd={onResizeEnd}
+                onResizeReset={onResizeReset}
+              />
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };
@@ -113,6 +120,7 @@ ItemsHeader.propTypes = {
   gridRef: PropTypes.shape({ current: PropTypes.any }),
   allowColumnResize: PropTypes.bool,
   onResizeEnd: PropTypes.func,
+  onResizeReset: PropTypes.func,
 };
 
 export default ItemsHeader;
