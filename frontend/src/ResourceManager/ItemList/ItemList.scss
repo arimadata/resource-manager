@@ -170,6 +170,7 @@
       padding: 16px;
       min-width: 0;
       width: 100%;
+      box-sizing: border-box;
       overflow: hidden;
       position: sticky;
       top: 0;
@@ -231,6 +232,41 @@
         }
       }
     }
+
+    .column-resize-handle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 8px;
+      cursor: col-resize;
+      touch-action: none;
+      z-index: 2;
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: 25%;
+        bottom: 25%;
+        right: 0;
+        width: 2px;
+        border-radius: 1px;
+        background-color: $border-color;
+        transition: background-color 0.15s ease;
+      }
+
+      &:hover::after,
+      &.dragging::after {
+        top: 0;
+        bottom: 0;
+        background-color: var(--file-manager-primary-color);
+      }
+    }
+  }
+
+  &.resizing-column {
+    cursor: col-resize;
+    user-select: none;
   }
 
   // Grid cell styles - all cells share common properties

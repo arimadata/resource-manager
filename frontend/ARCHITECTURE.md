@@ -19,10 +19,21 @@ webapp-frontend imports these types in
 A callback's second argument depends on whether its event is in `modalEvents` in
 `src/hooks/useEventBroker.js`; `src/hooks/useUserEventHandler.jsx` does the calling.
 
-| Callbacks | Second argument | UI locked |
-|---|---|---|
-| `onCreateItem`, `onShare` (`modalEvents`) | `release` | from the call until `release()`; the callback must return a cleanup function, which `release()` runs |
-| every other `on*` | `lock` | only once the callback calls `lock()`, which returns `release` |
+| Callbacks                                        | Second argument                | UI locked                                                                                            |
+| ------------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `onCreateItem`, `onShare` (`modalEvents`)        | `release`                      | from the call until `release()`; the callback must return a cleanup function, which `release()` runs |
+| every other event-broker `on*`                   | `lock`                         | only once the callback calls `lock()`, which returns `release`                                       |
+| `onPageChange`, `onPathChange`, `onColumnResize` | none (not event-broker events) | never                                                                                                |
+
+Resizing is on unless `allowColumnResize` is `false`. Every column but the last gets a
+handle (`ItemList/ColumnResize.jsx`). A drag writes `grid-template-columns` straight to
+the DOM so rows don't re-render, pinning the column to a px width capped at the list's
+width minus the other columns' minimums. On release, `ItemList` stores the dragged
+column and any px-width neighbour it squeezed, and calls `onColumnResize` once for
+each. Storing the neighbours keeps the dragged column from jumping back. A stored width
+holds until the host passes a different `width`, and is lost on unmount. Double-click
+drops it. Track minimums are `minWidth`, else `getColumnMinWidth` (80px, 160px for the
+name column) with resizing on, or 0 with it off.
 
 Moving an event into or out of `modalEvents` changes its callback's type in
 `src/index.d.ts` and the README's Modal Events section.
@@ -44,7 +55,7 @@ built.
 - `propTypes` and `src/index.d.ts` disagree: `propTypes` declares `onCreate`, which
   nothing reads, and omits `getStyle` on headers, which `ItemList/Item.jsx` calls; to
   `propTypes` `resourceType` is any string, to the types `"mmm" | "report" |
-  "audience"`.
+"audience"`.
 - The JSDoc above `ResourceManager` describes every callback as returning a cleanup
   function; only the `modalEvents` callbacks do.
 - `.eslintrc.cjs` sets the React version to `18.2`; the package targets React 19.
