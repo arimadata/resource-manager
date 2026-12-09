@@ -46,6 +46,6 @@ Write in `src/`, `docs/`, `tools/`, `README.md`, `../README.md` and `ARCHITECTUR
 
 ## Map
 
-| Path | Description | Glob | Updated |
-|------|-------------|------|---------|
+| Path              | Description                                                                                                                                                                                                                                           | Glob                                       | Updated    |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ---------- |
 | `ARCHITECTURE.md` | Load before changing the package's exports, props, item shape or callback arguments, or vite.config.js - the types webapp-frontend compiles against, which callbacks get lock or release, what the build ships, and where the code contradicts itself | `src/**`, `vite.config.js`, `package.json` | 2026-11-08 |

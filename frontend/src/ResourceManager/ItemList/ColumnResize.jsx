@@ -1,9 +1,9 @@
 import { useRef } from "react";
 import PropTypes from "prop-types";
 import {
-  buildGridTemplateColumns,
+  getColumnTracks,
   getColumnMinWidth,
-} from "../../utils/buildGridTemplateColumns";
+} from "../../utils/getColumnTracks";
 
 const getRenderedTrackWidths = (grid) => {
   const gridStyle = getComputedStyle(grid);
@@ -11,15 +11,44 @@ const getRenderedTrackWidths = (grid) => {
   return splittedWidths.map(parseFloat);
 };
 
-const consumeEvent = (e) => {
+// A string `minWidth` (e.g. "20%", "12rem") is measured in a hidden probe as wide as the grid's content box, so `%` and `em` resolve as they do in the track.
+const getMinWidthsInPx = (grid, headers, gridContentWidth) => {
+  const probe = document.createElement("div");
+  probe.style.cssText = `position: absolute; visibility: hidden; pointer-events: none; width: ${gridContentWidth}px;`;
+
+  const minWidths = headers.map((header) => {
+    const minWidth = getColumnMinWidth(header);
+    if (typeof minWidth === "number") return minWidth;
+
+    const sample = document.createElement("div");
+    sample.style.width = minWidth;
+    probe.appendChild(sample);
+    return sample;
+  });
+
+  grid.appendChild(probe);
+  const minWidthsInPx = minWidths.map((minWidth) =>
+    typeof minWidth === "number"
+      ? minWidth
+      : Math.ceil(minWidth.getBoundingClientRect().width),
+  );
+  probe.remove();
+
+  return minWidthsInPx;
+};
+
+const suppressEvent = (e) => {
   e.stopPropagation();
   e.preventDefault();
 };
 
 const suppressNextClick = () => {
-  window.addEventListener("click", consumeEvent, { capture: true, once: true });
+  window.addEventListener("click", suppressEvent, {
+    capture: true,
+    once: true,
+  });
   setTimeout(
-    () => window.removeEventListener("click", consumeEvent, { capture: true }),
+    () => window.removeEventListener("click", suppressEvent, { capture: true }),
     0,
   );
 };
@@ -39,26 +68,28 @@ export const ColumnResize = ({
 
     if (e.button !== 0 || !grid) return;
 
-    consumeEvent(e);
+    suppressEvent(e);
 
     const trackWidth = getRenderedTrackWidths(grid)[columnIndex];
     const parentWidth =
       e.currentTarget.parentElement.getBoundingClientRect().width;
     const startWidth = Number.isFinite(trackWidth) ? trackWidth : parentWidth;
 
-    // The column may grow only into the room the others leave at their minimums, so the list never gets wider than the resource manager.
-    const otherColumnsMinWidth = headers.reduce(
-      (sum, other, index) =>
-        index === columnIndex ? sum : sum + getColumnMinWidth(other),
-      0,
-    );
     const gridStyle = getComputedStyle(grid);
     const gridContentWidth =
       grid.clientWidth -
       parseFloat(gridStyle.paddingLeft) -
       parseFloat(gridStyle.paddingRight);
+    const minWidths = getMinWidthsInPx(grid, headers, gridContentWidth);
+
+    // The column may grow only into the room the others leave at their minimums, so the list never gets wider than the resource manager.
+    const otherColumnsMinWidth = minWidths.reduce(
+      (sum, otherMinWidth, index) =>
+        index === columnIndex ? sum : sum + otherMinWidth,
+      0,
+    );
     const widthDelta = gridContentWidth - otherColumnsMinWidth;
-    const minWidth = getColumnMinWidth(header);
+    const minWidth = minWidths[columnIndex];
     const maxWidth = Math.max(minWidth, Math.floor(widthDelta));
 
     dragRef.current = {
@@ -87,7 +118,7 @@ export const ColumnResize = ({
     if (width === drag.width) return;
 
     drag.width = width;
-    grid.style.gridTemplateColumns = buildGridTemplateColumns(headers, {
+    grid.style.gridTemplateColumns = getColumnTracks(headers, {
       allowColumnResize: true,
       fixedColumn: { columnName: header.columnName, width },
     });
@@ -133,7 +164,7 @@ export const ColumnResize = ({
 
     if (grid) {
       grid.classList.remove("resizing-column");
-      grid.style.gridTemplateColumns = buildGridTemplateColumns(headers, {
+      grid.style.gridTemplateColumns = getColumnTracks(headers, {
         allowColumnResize: true,
       });
     }
@@ -165,7 +196,7 @@ export const ColumnResize = ({
 ColumnResize.propTypes = {
   header: PropTypes.shape({
     columnName: PropTypes.string.isRequired,
-    minWidth: PropTypes.number,
+    minWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     isNameColumn: PropTypes.bool,
     width: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   }).isRequired,

@@ -33,7 +33,8 @@ column and any px-width neighbour it squeezed, and calls `onColumnResize` once f
 each. Storing the neighbours keeps the dragged column from jumping back. A stored width
 holds until the host passes a different `width`, and is lost on unmount. Double-click
 drops it. Track minimums are `minWidth`, else `getColumnMinWidth` (80px, 160px for the
-name column) with resizing on, or 0 with it off.
+name column) with resizing on, or 0 with it off. A string `minWidth` (any CSS length) is
+measured in px at drag start, in a hidden probe as wide as the grid's content box.
 
 Moving an event into or out of `modalEvents` changes its callback's type in
 `src/index.d.ts` and the README's Modal Events section.

@@ -168,7 +168,7 @@ interface ResourceManagerHeader<T extends object> {
   sortAccessor?: (value: string | number) => string | number; // Accessor for sorting purposes
   isNameColumn?: boolean; // Mark this column as name column. Used for favorite button, icons and select checkbox placement
   width?: number | string; // Column width: px, or any CSS length (e.g. "20%").
-  minWidth?: number; // Minimum column width in px.
+  minWidth?: number | string; // Minimum column width: px, or any CSS length (e.g. "10%").
 }
 ```
 

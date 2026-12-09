@@ -10,7 +10,7 @@ import ItemsHeader from "./ItemsHeader";
 import { useSelection } from "../../contexts/SelectionContext";
 import Loader from "../../components/Loader/Loader";
 import Pagination from "../../components/Pagination/Pagination";
-import { buildGridTemplateColumns } from "../../utils/buildGridTemplateColumns";
+import { getColumnTracks } from "../../utils/getColumnTracks";
 import "./ItemList.scss";
 
 const ItemList = ({
@@ -84,7 +84,7 @@ const ItemList = ({
     onColumnResize?.(baseHeader);
   };
 
-  const gridTemplateColumns = buildGridTemplateColumns(displayHeaders, {
+  const gridTemplateColumns = getColumnTracks(displayHeaders, {
     allowColumnResize,
   });
 
@@ -219,7 +219,7 @@ ItemList.propTypes = {
       sortAccessor: PropTypes.func,
       isNameColumn: PropTypes.bool,
       width: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-      minWidth: PropTypes.number,
+      minWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     }),
   ).isRequired,
   isLoading: PropTypes.bool,

@@ -114,7 +114,7 @@ ItemsHeader.propTypes = {
       sortAccessor: PropTypes.func,
       isNameColumn: PropTypes.bool,
       width: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-      minWidth: PropTypes.number,
+      minWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     }),
   ).isRequired,
   gridRef: PropTypes.shape({ current: PropTypes.any }),

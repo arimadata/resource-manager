@@ -7,7 +7,7 @@ export interface ResourceManagerHeader<T extends object> {
   sortAccessor?: (value: string | number) => string | number;
   isNameColumn?: boolean;
   width?: number | string;
-  minWidth?: number;
+  minWidth?: number | string;
 }
 
 export interface ResourceManagerItem<T extends object = object> {
