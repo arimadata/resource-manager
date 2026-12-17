@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Item from "./Item";
 import PropTypes from "prop-types";
 import { useNavigation } from "../../contexts/NavigationContext";
@@ -10,10 +10,18 @@ import ItemsHeader from "./ItemsHeader";
 import { useSelection } from "../../contexts/SelectionContext";
 import Loader from "../../components/Loader/Loader";
 import Pagination from "../../components/Pagination/Pagination";
-import { buildGridTemplateColumns } from "../../utils/buildGridTemplateColumns";
+import { getColumnTracks } from "../../utils/getColumnTracks";
 import "./ItemList.scss";
 
-const ItemList = ({ eventBroker, headers, isLoading, primaryColor, openButtonLabel }) => {
+const ItemList = ({
+  eventBroker,
+  headers,
+  isLoading,
+  primaryColor,
+  openButtonLabel,
+  allowColumnResize,
+  onColumnResize,
+}) => {
   const { currentPathItems } = useNavigation();
   const { currentPage, pageSize, allowPagination, handlePageChange } =
     usePagination();
@@ -32,8 +40,53 @@ const ItemList = ({ eventBroker, headers, isLoading, primaryColor, openButtonLab
   } = useSingleItem();
 
   const contextMenuRef = useDetectOutsideClick(() => setVisible(false));
+  const [resizedColumns, setResizedColumns] = useState({});
 
-  const gridTemplateColumns = buildGridTemplateColumns(headers)  
+  const displayHeaders = useMemo(
+    () =>
+      headers.map((header) => {
+        const column = resizedColumns[header.columnName];
+        const resizedHeaders =
+          column && column.baseWidth === header.width
+            ? { ...header, width: column.width }
+            : header;
+        return resizedHeaders;
+      }),
+    [headers, resizedColumns],
+  );
+
+  const handleResizeEnd = (resizedHeaders) => {
+    setResizedColumns((prev) => {
+      const nextColumns = { ...prev };
+      resizedHeaders.forEach(({ columnName, width }) => {
+        const baseHeader = headers.find(
+          (header) => header.columnName === columnName,
+        );
+        nextColumns[columnName] = { width, baseWidth: baseHeader?.width };
+      });
+      return nextColumns;
+    });
+    resizedHeaders.forEach((resizedHeader) => onColumnResize?.(resizedHeader));
+  };
+
+  const handleResizeReset = (columnName) => {
+    const baseHeader = headers.find(
+      (header) => header.columnName === columnName,
+    );
+    const column = resizedColumns[columnName];
+    if (!baseHeader || !column || column.baseWidth !== baseHeader.width) return;
+
+    setResizedColumns((prev) => {
+      const nextColumns = { ...prev };
+      delete nextColumns[columnName];
+      return nextColumns;
+    });
+    onColumnResize?.(baseHeader);
+  };
+
+  const gridTemplateColumns = getColumnTracks(displayHeaders, {
+    allowColumnResize,
+  });
 
   const totalItems = currentPathItems.length;
   const isTotalItemsAvailable = totalItems > 0;
@@ -83,7 +136,14 @@ const ItemList = ({ eventBroker, headers, isLoading, primaryColor, openButtonLab
       onContextMenu={handleContextMenu}
       onClick={() => eventBroker.publish("unselectAll")}
     >
-      <ItemsHeader eventBroker={eventBroker} headers={headers} />
+      <ItemsHeader
+        eventBroker={eventBroker}
+        headers={displayHeaders}
+        gridRef={itemsViewRef}
+        allowColumnResize={allowColumnResize}
+        onResizeEnd={handleResizeEnd}
+        onResizeReset={handleResizeReset}
+      />
       {isLoading ? (
         <div className="items-loading-container">
           <Loader
@@ -159,11 +219,14 @@ ItemList.propTypes = {
       sortAccessor: PropTypes.func,
       isNameColumn: PropTypes.bool,
       width: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    })
+      minWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+    }),
   ).isRequired,
   isLoading: PropTypes.bool,
   primaryColor: PropTypes.string,
   openButtonLabel: PropTypes.string,
+  allowColumnResize: PropTypes.bool,
+  onColumnResize: PropTypes.func,
 };
 
 export default ItemList;
