@@ -12,7 +12,7 @@ const getRenderedTrackWidths = (grid) => {
 };
 
 // A string `minWidth` (e.g. "20%", "12rem") is measured in a hidden probe as wide as the grid's content box, so `%` and `em` resolve as they do in the track.
-const getMinWidthsInPx = (grid, headers, gridContentWidth) => {
+const getMinWidthInPx = (grid, headers, gridContentWidth) => {
   const probe = document.createElement("div");
   probe.style.cssText = `position: absolute; visibility: hidden; pointer-events: none; width: ${gridContentWidth}px;`;
 
@@ -80,7 +80,7 @@ export const ColumnResize = ({
       grid.clientWidth -
       parseFloat(gridStyle.paddingLeft) -
       parseFloat(gridStyle.paddingRight);
-    const minWidths = getMinWidthsInPx(grid, headers, gridContentWidth);
+    const minWidths = getMinWidthInPx(grid, headers, gridContentWidth);
 
     // The column may grow only into the room the others leave at their minimums, so the list never gets wider than the resource manager.
     const otherColumnsMinWidth = minWidths.reduce(

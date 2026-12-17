@@ -10,7 +10,7 @@
 const DEFAULT_COLUMN_MIN_WIDTH = 80;
 const DEFAULT_NAME_COLUMN_MIN_WIDTH = 160;
 
-const toCssLength = (value) =>
+const toCSSLength = (value) =>
   typeof value === "number" ? `${value}px` : value;
 
 export const getColumnMinWidth = (header) =>
@@ -31,8 +31,8 @@ export const getColumnTracks = (
       const minWidth = allowColumnResize
         ? getColumnMinWidth(header)
         : header.minWidth;
-      const minTrackWidth = toCssLength(minWidth) || "0";
-      const trackWidth = toCssLength(header.width) || "1fr";
+      const minTrackWidth = toCSSLength(minWidth) || "0";
+      const trackWidth = toCSSLength(header.width) || "1fr";
 
       return `minmax(${minTrackWidth}, ${trackWidth})`;
     })
