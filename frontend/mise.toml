@@ -8,4 +8,4 @@ project_languages = "javascript"
 
 [tasks.publish]
 description = "Publish package.json's version on GitHub's dev to npm"
-run = "gh workflow run publish.yml --repo arimadata/resource-manager --ref dev"
+run = "gh workflow run publish.yaml --repo arimadata/resource-manager --ref dev"

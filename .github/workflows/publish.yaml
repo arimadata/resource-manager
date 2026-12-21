@@ -4,7 +4,7 @@ name: Publish to npm
 on:
   push:
     branches: [dev]
-    paths: [frontend/package.json, .github/workflows/publish.yml]
+    paths: [frontend/package.json, .github/workflows/publish.yaml]
   workflow_dispatch:
 
 permissions:

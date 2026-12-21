@@ -47,8 +47,8 @@ import is bundled, `react-collapsed`, `react-icons` and `prop-types` included. T
 `inline-css` plugin moves the components' compiled SCSS into the JS bundle, which
 appends a `<style>` to `document.head` on import, so the package ships no CSS file.
 `dist/` is gitignored and not published from a local build. Run `mise run publish`
-(or `gh workflow run publish.yml --repo arimadata/resource-manager --ref dev`) runs
-`../.github/workflows/publish.yml`, which builds GitHub's `dev` and publishes its
+(or `gh workflow run publish.yaml --repo arimadata/resource-manager --ref dev`) runs
+`../.github/workflows/publish.yaml`, which builds GitHub's `dev` and publishes its
 `package.json` version through npm trusted publishing, with no npm token. A version bump
 not yet merged to `dev` is not what gets published. npm trusts the workflow by its file
 name, set in the package's settings on npmjs.com: renaming the file fails publishing
