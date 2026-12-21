@@ -2,6 +2,9 @@
 name: Publish to npm
 
 on:
+  push:
+    branches: [dev]
+    paths: [frontend/package.json, .github/workflows/publish.yml]
   workflow_dispatch:
 
 permissions:
