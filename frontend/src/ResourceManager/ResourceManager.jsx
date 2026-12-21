@@ -49,6 +49,7 @@ const ResourceManager = ({
   onCreateFolder,
   onCreateItem,
   renderCustomToolbar,
+  renderDeleteModalContent,
   onCut,
   onDelete,
   onDuplicate,
@@ -178,6 +179,7 @@ const ResourceManager = ({
                       onRename={onRename}
                       onSelect={onSelect}
                       onShare={onShare}
+                      renderDeleteModalContent={renderDeleteModalContent}
                       eventBroker={eventBroker}
                     />
                   </SingleItemProvider>
@@ -319,6 +321,7 @@ ResourceManager.propTypes = {
     }),
   ),
   renderCustomToolbar: PropTypes.node,
+  renderDeleteModalContent: PropTypes.node,
   height: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   width: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   primaryColor: PropTypes.string,

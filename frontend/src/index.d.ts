@@ -98,6 +98,7 @@ export interface ResourceManagerProps<T extends object> {
   customEmptySelectCtxItems?: ContextMenuItem<T>[];
   customSelectCtxItems?: ContextMenuItem<T>[];
   renderCustomToolbar?: ReactNode;
+  renderDeleteModalContent?: ReactNode;
   height?: string | number;
   width?: string | number;
   primaryColor?: string;

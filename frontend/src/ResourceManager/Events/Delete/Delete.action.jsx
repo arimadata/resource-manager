@@ -3,21 +3,24 @@ import { useSelection } from "../../../contexts/SelectionContext";
 import "./Delete.action.scss";
 import PropTypes from "prop-types";
 
-const DeleteAction = ({ eventBroker }) => {
+const DeleteAction = ({ eventBroker, renderDeleteModalContent }) => {
   const { selectedItems } = useSelection();
 
   const getDeleteMessage = () => {
+    if (renderDeleteModalContent) {
+      return renderDeleteModalContent;
+    }
     if (selectedItems.length === 1) {
-      return `Are you sure you want to delete "${selectedItems[0].name}"?`;
+      return <p>{`Are you sure you want to delete "${selectedItems[0].name}"?`}</p>;
     } else if (selectedItems.length > 1) {
-      return `Are you sure you want to delete these ${selectedItems.length} items?`;
+      return <p>{`Are you sure you want to delete these ${selectedItems.length} items?`}</p>;
     }
   };
 
   return (
     <div className="delete-confirmation-content">
       <div className="delete-modal-message">
-        <p>{getDeleteMessage()}</p>
+        {getDeleteMessage()}
       </div>
       <div className="delete-modal-actions">
         <Button type="secondary" onClick={() => eventBroker.publish("release")}>
@@ -46,6 +49,7 @@ DeleteAction.propTypes = {
     data: PropTypes.object,
     eventCounter: PropTypes.number,
   }).isRequired,
+  renderDeleteModalContent: PropTypes.node,
 };
 
 export default DeleteAction;
