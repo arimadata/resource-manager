@@ -7,7 +7,7 @@ const DeleteAction = ({ eventBroker, renderDeleteModalContent }) => {
   const { selectedItems } = useSelection();
 
   const getDeleteMessage = () => {
-    if (renderDeleteModalContent != null) {
+    if (renderDeleteModalContent) {
       return renderDeleteModalContent;
     }
     if (selectedItems.length === 1) {

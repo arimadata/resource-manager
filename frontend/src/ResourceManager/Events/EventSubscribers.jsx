@@ -233,4 +233,5 @@ EventSubscribers.propTypes = {
     data: PropTypes.object,
     eventCounter: PropTypes.number,
   }).isRequired,
+  renderDeleteModalContent: PropTypes.node,
 };
