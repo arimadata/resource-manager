@@ -314,7 +314,7 @@ ResourceManager.propTypes = {
     })
   ),
   renderCustomToolbar: PropTypes.node,
-  renderDeleteModalContent: PropTypes.oneOfType([PropTypes.node, PropTypes.func]),
+  renderDeleteModalContent: PropTypes.node,
   height: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   width: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   primaryColor: PropTypes.string,

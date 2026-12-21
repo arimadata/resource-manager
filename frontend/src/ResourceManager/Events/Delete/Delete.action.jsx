@@ -7,9 +7,6 @@ const DeleteAction = ({ eventBroker, renderDeleteModalContent }) => {
   const { selectedItems } = useSelection();
 
   const getDeleteMessage = () => {
-    if (typeof renderDeleteModalContent === "function") {
-      return renderDeleteModalContent(selectedItems);
-    }
     if (renderDeleteModalContent != null) {
       return renderDeleteModalContent;
     }
@@ -52,7 +49,7 @@ DeleteAction.propTypes = {
     data: PropTypes.object,
     eventCounter: PropTypes.number,
   }).isRequired,
-  renderDeleteModalContent: PropTypes.oneOfType([PropTypes.node, PropTypes.func]),
+  renderDeleteModalContent: PropTypes.node,
 };
 
 export default DeleteAction;
