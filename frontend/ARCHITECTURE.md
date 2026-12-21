@@ -1,7 +1,7 @@
 ---
-description: Load before changing the package's exports, props, item shape or callback arguments, or vite.config.js - the types webapp-frontend compiles against, which callbacks get lock or release, what the build ships, and where the code contradicts itself
-glob: [src/**, vite.config.js, package.json]
-updated_on: 2026-11-08
+description: Load before changing the package's exports, props, item shape or callback arguments, vite.config.js, or how it is published - the types webapp-frontend compiles against, which callbacks get lock or release, what the build ships and how CI publishes it, and where the code contradicts itself
+glob: [src/**, vite.config.js, package.json, mise.toml]
+updated_on: 2026-12-21
 ---
 
 # resource-manager - Architecture
@@ -46,8 +46,13 @@ Moving an event into or out of `modalEvents` changes its callback's type in
 import is bundled, `react-collapsed`, `react-icons` and `prop-types` included. The
 `inline-css` plugin moves the components' compiled SCSS into the JS bundle, which
 appends a `<style>` to `document.head` on import, so the package ships no CSS file.
-`dist/` is gitignored: a published version is whatever the publisher's working tree
-built.
+`dist/` is gitignored and not published from a local build. Run `mise run publish`
+(or `gh workflow run publish.yml --repo arimadata/resource-manager --ref dev`) runs
+`../.github/workflows/publish.yml`, which builds GitHub's `dev` and publishes its
+`package.json` version through npm trusted publishing, with no npm token. A version bump
+not yet merged to `dev` is not what gets published. npm trusts the workflow by its file
+name, set in the package's settings on npmjs.com: renaming the file fails publishing
+with E404.
 
 ## Where the code contradicts itself
 
