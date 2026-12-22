@@ -5,6 +5,7 @@ project_id = "resource-manager"
 project_description = "Public npm package @arimadata/resource-manager - a Dropbox-like React list view for files, folders and resources, used by webapp-frontend"
 project_owner = "frontend"
 project_languages = "javascript"
+project_skills = "documentation"
 
 [tasks.publish]
 description = "Publish package.json's version on GitHub's dev to npm"

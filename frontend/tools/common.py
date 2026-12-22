@@ -175,8 +175,16 @@ def split(text: str) -> tuple[dict[str, str], str]:
     if not text.startswith("---\n") or not closed:
         return {}, text
     pairs = (line.partition(":") for line in head.splitlines())
-    meta = {key.strip(): value.strip().strip("\"'") for key, _, value in pairs}
+    meta = {key.strip(): unquoted(value.strip()) for key, _, value in pairs}
     return meta, body.lstrip("\n")
+
+
+def unquoted(value: str) -> str:
+    """`value` without one pair of matching quotation marks around all of it. A mark at
+    one end only is part of the value: a title ending in a quoted word."""
+    if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
 
 
 def load_docs(generated: Sequence[Doc]) -> tuple[list[Doc], list[str]]:
